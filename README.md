@@ -4,7 +4,8 @@ A linear regression model that estimates monthly rental prices for
 properties in Santo Domingo, Dominican Republic, served through a
 Streamlit web app aimed at local real estate agents (UI in Spanish).
 
-**Live demo:** https://rental-price-estimator-sd.streamlit.app
+**Live demo:** https://rental-price-estimator-sd.streamlit.app (the free host puts the app to sleep when nobody uses it; press
+*Yes, get this app back up!* and wait about 40 seconds)
 
 > **Note:** this project grew into [Tasador SD](https://github.com/Criscarr26/tasador-sd) —
 > a full SaaS platform (web, mobile, API and data-collection agent) built on the
