@@ -39,6 +39,31 @@ NUMERIC = [
     "age_years",
 ]
 TARGET = "price_dop"
+REQUIRED_COLUMNS = CATEGORICAL + NUMERIC + [TARGET]
+
+
+def validate_dataset(df: pd.DataFrame) -> None:
+    """Reject incomplete or malformed training data before fitting."""
+    if not isinstance(df, pd.DataFrame):
+        raise ValueError("Training data must be a pandas DataFrame")
+    if df.empty:
+        raise ValueError("Training data must contain at least one row")
+
+    missing = [column for column in REQUIRED_COLUMNS if column not in df.columns]
+    if missing:
+        raise ValueError(f"Training data is missing required columns: {', '.join(missing)}")
+    if df[REQUIRED_COLUMNS].isna().any().any():
+        raise ValueError("Training data contains missing values in required columns")
+    if not df[CATEGORICAL].apply(lambda column: column.map(lambda value: isinstance(value, str))).all().all():
+        raise ValueError("Sector values must be strings")
+    try:
+        numeric = df[NUMERIC + [TARGET]].apply(pd.to_numeric, errors="raise")
+    except (TypeError, ValueError) as exc:
+        raise ValueError("Training data numeric fields must contain numbers") from exc
+    if not np.isfinite(numeric.to_numpy(dtype=float)).all():
+        raise ValueError("Training data numeric fields must be finite")
+    if (numeric[TARGET] <= 0).any():
+        raise ValueError("Rental prices must be greater than zero")
 
 
 def build_pipeline() -> Pipeline:
@@ -128,6 +153,7 @@ def save_plots(y_test: pd.Series, y_pred: np.ndarray) -> None:
 
 def main() -> None:
     df = pd.read_csv(DATA_PATH)
+    validate_dataset(df)
     X, y = df[CATEGORICAL + NUMERIC], df[TARGET]
     X_train, X_test, y_train, y_test = train_test_split(
         X, y, test_size=0.2, random_state=42
