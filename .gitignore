@@ -3,6 +3,7 @@
 __pycache__/
 *.pyc
 .venv/
+.streamlit-smoke.*.log
 .DS_Store
 
 # Internal build notes, not part of the published project.
